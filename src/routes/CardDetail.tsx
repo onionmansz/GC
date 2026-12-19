@@ -273,7 +273,13 @@ function ArchiveControls({ card }: { card: CardWithBalance }) {
         type="button"
         className="btn-secondary w-full"
         disabled={!online || setArchived.isPending}
-        onClick={() => setArchived.mutate({ cardId: card.id, archived: !card.archived })}
+        onClick={() =>
+          setArchived.mutate(
+            { cardId: card.id, archived: !card.archived },
+            // Archiving: back to the merchant's cards (not the Archived page). Unarchiving stays here.
+            { onSuccess: () => !card.archived && navigate(`/m/${card.merchant_id}`, { replace: true }) },
+          )
+        }
       >
         {card.archived ? 'Unarchive' : 'Archive'}
       </button>
