@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   useCard,
+  useCards,
   useCreateCard,
   useMembers,
   useMerchants,
@@ -46,6 +47,12 @@ function CardForm({ card }: { card?: CardWithBalance }) {
   const household = useMyHousehold()
   const merchants = useMerchants()
   const members = useMembers()
+  const cards = useCards()
+  // Names already used, offered as suggestions so "Grandma" is spelled the same way each time.
+  const gifters = useMemo(
+    () => [...new Set((cards.data ?? []).map((c) => c.gifted_by?.trim()).filter((g): g is string => Boolean(g)))].sort(),
+    [cards.data],
+  )
   const create = useCreateCard(household.data?.household.id)
   const update = useUpdateCard(card)
 
@@ -57,6 +64,7 @@ function CardForm({ card }: { card?: CardWithBalance }) {
   const [format, setFormat] = useState<BarcodeFormat | ''>(card?.barcode_format ?? '')
   const [barcodeValue, setBarcodeValue] = useState(card?.barcode_value ?? '')
   const [heldBy, setHeldBy] = useState(card?.held_by ?? '')
+  const [giftedBy, setGiftedBy] = useState(card?.gifted_by ?? '')
   const [opening, setOpening] = useState('')
   const [image, setImage] = useState<Blob | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
@@ -114,6 +122,7 @@ function CardForm({ card }: { card?: CardWithBalance }) {
       barcodeFormat: fmt,
       barcodeValue: value,
       heldBy: heldBy || null,
+      giftedBy,
       image,
       removeImage,
     }
@@ -279,7 +288,29 @@ function CardForm({ card }: { card?: CardWithBalance }) {
           </div>
         </details>
 
-        <Field label="Label (optional)" hint="e.g. “Birthday card from Mom”">
+        <Field label="From (optional)" hint="Who gave it to you, e.g. “Grandma”">
+          {(id) => (
+            <>
+              <input
+                id={id}
+                name="gifted_by"
+                className="input"
+                maxLength={80}
+                list={`${id}-suggestions`}
+                autoComplete="off"
+                value={giftedBy}
+                onChange={(e) => setGiftedBy(e.target.value)}
+              />
+              <datalist id={`${id}-suggestions`}>
+                {gifters.map((g) => (
+                  <option key={g} value={g} />
+                ))}
+              </datalist>
+            </>
+          )}
+        </Field>
+
+        <Field label="Label (optional)" hint="e.g. “Birthday 2026”">
           {(id) => <input id={id} className="input" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} />}
         </Field>
 

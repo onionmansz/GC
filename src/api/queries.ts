@@ -193,6 +193,7 @@ export interface CardInput {
   barcodeFormat: BarcodeFormat | null
   barcodeValue: string | null
   heldBy: string | null
+  giftedBy: string
   /** New image to upload (PNG). Omit to keep the current one. */
   image?: Blob | null
   /** Remove the current image. */
@@ -230,6 +231,7 @@ export function useCreateCard(householdId: string | undefined) {
             p_barcode_value: v.barcodeValue,
             p_barcode_image_path: imagePath,
             p_held_by: v.heldBy,
+            p_gifted_by: v.giftedBy,
           }),
         ) as string
       } catch (err) {
@@ -262,6 +264,7 @@ export function useUpdateCard(card: Card | undefined) {
               barcode_value: v.barcodeValue,
               barcode_image_path: imagePath,
               held_by: v.heldBy,
+              gifted_by: v.giftedBy.trim() || null,
             })
             .eq('id', card.id),
         )

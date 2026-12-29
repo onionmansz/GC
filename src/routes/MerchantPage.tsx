@@ -55,9 +55,13 @@ export function MerchantPage() {
                 <span className="flex-1">
                   <span className="block font-semibold text-slate-900">{c.label || maskCardNumber(c.card_number)}</span>
                   <span className="text-sm text-slate-500">
-                    {c.label ? maskCardNumber(c.card_number) : null}
-                    {c.label && holder(c.held_by) ? ' · ' : null}
-                    {holder(c.held_by) ? `${holder(c.held_by)} has it` : null}
+                    {[
+                      c.label ? maskCardNumber(c.card_number) : null,
+                      c.gifted_by ? `from ${c.gifted_by}` : null,
+                      holder(c.held_by) ? `${holder(c.held_by)} has it` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 <span className="font-semibold tabular-nums">{formatCents(c.balance_cents)}</span>
