@@ -38,6 +38,8 @@ export interface Card {
   barcode_value: string | null
   barcode_image_path: string | null
   held_by: string | null
+  /** Who gave us the card (free text), e.g. "Grandma". */
+  gifted_by: string | null
   archived: boolean
   balance_checked_at: string | null
   created_by: string

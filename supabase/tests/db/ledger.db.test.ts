@@ -54,6 +54,22 @@ describe.skipIf(!adminUrl)('ledger, RPCs and auto-archive', () => {
     })
   })
 
+  it('stores who gave the card (trimmed, blank means none) and lets members change it', async () => {
+    const [gifted, blank] = await db.as(alice, async (c) => [
+      (await c.query(`select public.create_card($1, '1101', 500, p_gifted_by => '  Grandma ') as id`, [merchant])).rows[0].id,
+      (await c.query(`select public.create_card($1, '1102', 500, p_gifted_by => '   ') as id`, [merchant])).rows[0].id,
+    ])
+    const rows = async () =>
+      (await db.admin.query('select id, gifted_by from cards where id = any($1) order by card_number', [[gifted, blank]])).rows
+    expect(await rows()).toEqual([
+      { id: gifted, gifted_by: 'Grandma' },
+      { id: blank, gifted_by: null },
+    ])
+    await db.as(alice, (c) => c.query(`update cards set gifted_by = 'Aunt Sue' where id = $1`, [blank]))
+    expect((await rows())[1].gifted_by).toBe('Aunt Sue')
+    await expect(db.as(alice, (c) => c.query(`update cards set gifted_by = $2 where id = $1`, [blank, 'x'.repeat(81)]))).rejects.toThrow(/check constraint/)
+  })
+
   it('balance is the sum of load, spend and adjust rows', async () => {
     const card = await newCard('1002', 5000)
     await db.as(alice, async (c) => {

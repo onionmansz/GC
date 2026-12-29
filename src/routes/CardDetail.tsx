@@ -96,6 +96,12 @@ export function CardDetail() {
             <MaskedPin pin={c.pin} />
             {c.pin && <CopyButton value={c.pin} what="PIN" />}
           </dd>
+          {c.gifted_by && (
+            <>
+              <dt className="text-slate-500">From</dt>
+              <dd data-testid="card-gifted-by">{c.gifted_by}</dd>
+            </>
+          )}
           {holder && (
             <>
               <dt className="text-slate-500">Held by</dt>
